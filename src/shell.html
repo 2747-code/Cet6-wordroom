@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="六级考纲词汇的中译英拼写、翻卡识记和间隔复习。">
+<title>六级词房 · CET-6</title>
+<script>
+  (function () {
+    var view = new URLSearchParams(window.location.search).get("view");
+    var root = document.documentElement;
+    if (view === "standard") root.removeAttribute("data-edition");
+    if (view === "reader") root.setAttribute("data-edition", "reader");
+    if (root.getAttribute("data-edition") === "reader") {
+      root.setAttribute("data-theme", "light");
+      document.querySelector('meta[name="color-scheme"]').content = "light";
+      document.title = "六级词房 · 墨水屏版";
+    }
+  })();
+</script>
+<style>/*__STYLE__*/
+/*__READER_STYLE__*/</style>
+</head>
+<body>
+<a class="skip-link" href="#content">跳至内容</a>
+<div class="layout">
+  <aside id="sidebar" aria-label="主菜单">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>六级词房</strong><small>CET-6 VOCABULARY</small></span></div>
+    <nav id="navigation" aria-label="主导航"></nav>
+    <div class="side-end"><button type="button" class="side-button" data-action="theme"></button><span id="storageStatus" class="storage"></span></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span id="breadcrumb"></span><span class="today-date" id="todayDate"></span></header>
+    <main id="content" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<input id="loadBackup" type="file" accept=".json,application/json" hidden>
+<input id="loadWords" type="file" accept=".json,.csv,.tsv,text/csv,text/tab-separated-values,application/json" hidden>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script id="vocabulary" type="application/json">/*__WORDS__*/</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

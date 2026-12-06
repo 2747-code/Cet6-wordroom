@@ -1,0 +1,58 @@
+name: Publish CET-6 Wordroom
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
+      - 'site-bundle/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'assets/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Unpack the vocabulary and recordings
+        run: |
+          cat site-bundle/part-* > "$RUNNER_TEMP/wordroom.zip"
+          printf '%s  %s\n' "$(cat site-bundle/sha256)" "$RUNNER_TEMP/wordroom.zip" | sha256sum --check
+          python3 -m zipfile -e "$RUNNER_TEMP/wordroom.zip" site
+      - name: Restore the verified pronunciation recordings
+        run: |
+          cmp site-bundle/sha256 site-bundle/synth-source.sha256
+          printf '%s  %s\n' "$(cat site-bundle/synth.sha256)" site-bundle/synth.zip | sha256sum --check
+          python3 -m zipfile -e site-bundle/synth.zip site
+      - name: Build the updated reader
+        run: |
+          python3 scripts/build_reader.py site
+          mkdir -p site/assets
+          cp -R assets/. site/assets/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deploy
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
