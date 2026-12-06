@@ -348,8 +348,9 @@ body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-do
   white-space:normal;
 }
 body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-dock .dock-main .icon { display:none; }
-body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-dock .dock-rating + .dock-rating {
-  margin-top:max(0px,calc(21vh - var(--side-button-height) - var(--side-dock-gap)));
+body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-dock .dock-rating {
+  /* Split the existing vertical space between the two tap targets. */
+  height:max(var(--side-button-height),calc((21vh + var(--side-button-height) - var(--side-dock-gap)) / 2));
 }
 body[data-page="study"][data-dock-side="left"] #toast { left:auto; right:12px; }
 body[data-page="study"][data-dock-side="right"] #toast { left:12px; right:auto; }
@@ -364,5 +365,5 @@ body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) #toast {
     top:4px;
     max-height:calc(100vh - 8px);
   }
-  body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-dock .dock-rating + .dock-rating { margin-top:0; }
+  body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-dock .dock-rating { height:var(--side-button-height); }
 }
