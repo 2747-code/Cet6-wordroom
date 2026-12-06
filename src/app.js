@@ -710,15 +710,34 @@ function setupDialog(title,body,detail="") {
   if (!node.open) node.showModal();
   node.scrollTop = 0;
 }
-function chooseRound(mode, forcedPool, forcedScope) {
+function chooseRound(mode, forcedPool, forcedScope, inPage = false) {
   const s = state.settings;
-  setupDialog(MODES[mode], `<form id="roundForm" data-mode="${mode}" class="setting">
+  const close = inPage ? "close-round-options" : "close-dialog";
+  const form = `<form id="roundForm" data-mode="${mode}" class="setting">
      <div class="form-grid">${select("scope","词书范围",activeScopes(),forcedScope||s.scope)}${select("pool","出词范围",POOL,forcedPool||s.pool)}
       ${select("order","顺序",ORDER,s.order)}${select("batch","每轮词数",{5:"5 词",10:"10 词",15:"15 词",20:"20 词",35:"35 词",50:"50 词",80:"80 词",100:"100 词"},s.batch)}</div>
      <p>今日计划优先结合到期词和新词。随机顺序会随本轮进度一起保存。</p>
      ${pending(mode)?'<p>此模式还有一轮未完成。开始新一轮会替换本轮队列，已记下的答题记录会保留。</p>':""}
-     <div class="actions"><button class="button primary" type="submit">开始本轮</button>${pending(mode)?button("继续未完成轮次","close-dialog"):""}</div>
-   </form>`);
+     <div class="actions"><button class="button primary" type="submit">开始本轮</button>${pending(mode)?button("继续未完成轮次",close):""}</div>
+   </form>`;
+  if (!inPage) {
+    setupDialog(MODES[mode],form);
+    return;
+  }
+  // Keep the reader's menu action out of the browser's native modal path.
+  $("dialog").textContent = "";
+  const study = $("studyBody");
+  study.insertAdjacentHTML("beforebegin",`<section id="readerRoundOptions" class="panel" aria-labelledby="readerRoundTitle">
+    <div class="section-head"><h2 id="readerRoundTitle">${MODES[mode]}</h2>${button("关闭",close,{i:"close",iconOnly:true})}</div>
+    ${form}
+  </section>`);
+  study.hidden = true;
+  $("studyMenu").parentElement.hidden = true;
+}
+function closeReaderRoundOptions() {
+  $("readerRoundOptions").remove();
+  $("studyBody").hidden = false;
+  $("studyMenu").parentElement.hidden = false;
 }
 function wordDialog(id) {
   const word = byId.get(id);
@@ -1380,7 +1399,8 @@ document.addEventListener("click",event=>{
     case "quick": startQuick(mode); break;
     case "open-mode": triggerMode(mode); break;
     case "switch-mode": state.mode=mode; persist(); render(); break;
-    case "round-options": chooseRound(state.mode); break;
+    case "round-options": chooseRound(state.mode,undefined,undefined,readerView && menu?.contains(b)); break;
+    case "close-round-options": closeReaderRoundOptions(); break;
     case "close-dialog": $("dialog").close(); break;
     case "hint": setHint(); break;
     case "reveal": gradeSpelling("reveal"); break;
@@ -1437,7 +1457,7 @@ document.addEventListener("submit",event=>{
     const options={ scope:$("scope").value,pool:$("pool").value,order:$("order").value,batch:Number($("batch").value) };
     const mode=form.dataset.mode;
     if (!chooseWords({...options,order:options.order==="random"?"alphabet":options.order},mode).length) { notify("这个范围暂时没有可练习的词，请调整范围。"); return; }
-    $("dialog").close();
+    if (!$("readerRoundOptions")) $("dialog").close();
     Object.assign(state.settings,options);
     startRound(options,mode);
   } else if (form.id==="settingsForm") {
@@ -1509,6 +1529,13 @@ document.addEventListener("change",event=>{
 });
 document.addEventListener("keydown",event=>{
   if (state.route!=="study" || $("dialog").open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if ($("readerRoundOptions")) {
+    if (event.key==="Escape") {
+      event.preventDefault();
+      closeReaderRoundOptions();
+    }
+    return;
+  }
   const menu=$("studyMenu");
   if (menu?.open) {
     if (event.key==="Escape") {
