@@ -291,6 +291,7 @@ body:has(.study-dock) #toast { bottom:calc(82px + env(safe-area-inset-bottom,0px
 body[data-page="study"] {
   --side-dock-width:60px;
   --side-dock-gap:5px;
+  --side-rating-height:max(var(--side-button-height),calc((21vh + var(--side-button-height) - var(--side-dock-gap)) / 2));
   --side-button-height:clamp(48px,7.7vh,62px);
   --study-text-size:1.075rem;
 }
@@ -350,7 +351,10 @@ body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-do
 body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-dock .dock-main .icon { display:none; }
 body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-dock .dock-rating {
   /* Split the existing vertical space between the two tap targets. */
-  height:max(var(--side-button-height),calc((21vh + var(--side-button-height) - var(--side-dock-gap)) / 2));
+  height:var(--side-rating-height);
+}
+body[data-page="study"][data-dock-side="right"] .study-dock #flipWord {
+  height:calc(2 * var(--side-rating-height) + var(--side-dock-gap));
 }
 body[data-page="study"][data-dock-side="left"] #toast { left:auto; right:12px; }
 body[data-page="study"][data-dock-side="right"] #toast { left:12px; right:auto; }
@@ -365,5 +369,5 @@ body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) #toast {
     top:4px;
     max-height:calc(100vh - 8px);
   }
-  body[data-page="study"][data-dock-side]:not([data-dock-side="bottom"]) .study-dock .dock-rating { height:var(--side-button-height); }
+  body[data-page="study"] { --side-rating-height:var(--side-button-height); }
 }
